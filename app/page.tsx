@@ -1,12 +1,26 @@
-import { redirect } from 'next/navigation'
+'use client'
+
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 
 export default function HomePage() {
-  const { isAuthenticated } = useAuth()
+  const router = useRouter()
+  const { isAuthenticated, isLoading } = useAuth()
 
-  if (isAuthenticated) {
-    redirect('/dashboard')
-  }
+  useEffect(() => {
+    if (!isLoading) {
+      if (isAuthenticated) {
+        router.push('/dashboard')
+      } else {
+        router.push('/login')
+      }
+    }
+  }, [isAuthenticated, isLoading, router])
 
-  redirect('/login')
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gray-100">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+    </div>
+  )
 }

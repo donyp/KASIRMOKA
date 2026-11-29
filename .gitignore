@@ -46,3 +46,6 @@ coverage/
 
 # TypeScript build info
 tsconfig.tsbuildinfo
+
+# Next.js generated
+next-env.d.ts
