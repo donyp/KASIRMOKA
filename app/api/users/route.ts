@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
 
     const users = await prisma.user.findMany({
       where: {
-        ...(outletId ? { outlet_id: outletId } : {}),
+        ...(outletId ? { outletId: outletId } : {}),
         is_active: true,
       },
       include: {

@@ -21,10 +21,10 @@ export async function GET(req: NextRequest) {
     const skip = (page - 1) * limit
 
     const where: any = {}
-    if (outletId) where.outlet_id = outletId
-    if (userId) where.user_id = userId
-    if (customerId) where.customer_id = customerId
-    if (shiftId) where.shift_id = shiftId
+    if (outletId) where.outletId = outletId
+    if (userId) where.userId = userId
+    if (customerId) where.customerId = customerId
+    if (shiftId) where.shiftId = shiftId
     if (paymentStatus) where.payment_status = paymentStatus
     if (startDate || endDate) {
       where.transaction_date = {}
@@ -155,8 +155,8 @@ export async function POST(req: NextRequest) {
       taxTotal += itemTax
 
       processedItems.push({
-        product_id: item.product_id,
-        product_variant_id: item.product_variant_id || null,
+        productId: item.product_id,
+        productVariantId: item.product_variant_id || null,
         sku_snapshot: variant?.sku || product.sku,
         name_snapshot: variant ? `${product.name} - ${variant.name}` : product.name,
         barcode_snapshot: variant?.barcode || product.barcode,
@@ -195,10 +195,10 @@ export async function POST(req: NextRequest) {
       // 1. Buat header transaksi
       const transaction = await tx.transaction.create({
         data: {
-          outlet_id,
-          user_id,
-          customer_id: customer_id || null,
-          shift_id,
+          outletId: outlet_id,
+          userId: user_id,
+          customerId: customer_id || null,
+          shiftId: shift_id,
           transaction_code: transactionCode,
           transaction_date: new Date(),
           subtotal,
@@ -220,15 +220,24 @@ export async function POST(req: NextRequest) {
       for (const item of processedItems) {
         await tx.transactionItem.create({
           data: {
-            transaction_id: transaction.id,
-            ...item,
+            transactionId: transaction.id,
+            productId: item.product_id,
+            productVariantId: item.product_variant_id || null,
+            sku_snapshot: item.sku_snapshot,
+            name_snapshot: item.name_snapshot,
+            barcode_snapshot: item.barcode_snapshot,
             qty: item.qty,
+            unit: item.unit,
             price_sell: item.price_sell,
             price_cost: item.price_cost,
+            discount_percent: item.discount_percent,
             discount_amount: item.discount_amount,
+            tax_percent: item.tax_percent,
             tax_amount: item.tax_amount,
             subtotal: item.subtotal,
             total: item.total,
+            notes: item.notes,
+            modifiers: item.modifiers,
           },
         })
 
@@ -248,10 +257,10 @@ export async function POST(req: NextRequest) {
         // Catat mutasi stok
         await tx.stockMutation.create({
           data: {
-            outlet_id,
-            product_id: item.product_id,
-            product_variant_id: item.product_variant_id || null,
-            user_id,
+            outletId: outlet_id,
+            productId: item.product_id,
+            productVariantId: item.product_variant_id || null,
+            userId: user_id,
             type: 'out',
             reference_type: 'transaction',
             reference_id: transaction.id,
@@ -281,14 +290,14 @@ export async function POST(req: NextRequest) {
       // 4. Gunakan voucher jika ada
       if (voucher_code) {
         const voucher = await tx.voucher.findFirst({
-          where: { code: voucher_code, outlet_id, is_active: true },
+          where: { code: voucher_code, outletId: outlet_id, is_active: true },
         })
         if (voucher) {
           await tx.voucherUsage.create({
             data: {
-              voucher_id: voucher.id,
-              transaction_id: transaction.id,
-              customer_id: customer_id || null,
+              voucherId: voucher.id,
+              transactionId: transaction.id,
+              customerId: customer_id || null,
               discount_amount: parseFloat(discount_amount),
             },
           })
@@ -304,9 +313,9 @@ export async function POST(req: NextRequest) {
         const pointsEarned = Math.floor(grandTotal / 1000) // 1 poin per Rp 1000
         if (pointsEarned > 0) {
           await tx.customerLoyalty.upsert({
-            where: { customer_id },
+            where: { customerId: customer_id },
             create: {
-              customer_id,
+              customerId: customer_id,
               points_earned: pointsEarned,
               points_balance: pointsEarned,
             },

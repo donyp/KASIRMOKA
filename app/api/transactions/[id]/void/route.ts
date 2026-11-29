@@ -26,24 +26,24 @@ export async function POST(
     await prisma.$transaction(async (ptx) => {
       // Kembalikan stok
       for (const item of tx.items) {
-        if (item.product_variant_id) {
+        if (item.productVariantId) {
           await ptx.productVariant.update({
-            where: { id: item.product_variant_id },
+            where: { id: item.productVariantId },
             data: { stock: { increment: Math.floor(item.qty) } },
           })
         } else {
           await ptx.product.update({
-            where: { id: item.product_id },
+            where: { id: item.productId },
             data: { stock: { increment: Math.floor(item.qty) } },
           })
         }
 
         await ptx.stockMutation.create({
           data: {
-            outlet_id: tx.outlet_id,
-            product_id: item.product_id,
-            product_variant_id: item.product_variant_id || null,
-            user_id: tx.user_id,
+            outletId: tx.outletId,
+            productId: item.productId,
+            productVariantId: item.productVariantId || null,
+            userId: tx.userId,
             type: 'in',
             reference_type: 'void',
             reference_id: tx.id,

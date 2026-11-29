@@ -20,8 +20,8 @@ export async function GET(req: NextRequest) {
 
     const where: any = {}
 
-    if (outletId) where.outlet_id = outletId
-    if (categoryId) where.category_id = categoryId
+    if (outletId) where.outletId = outletId
+    if (categoryId) where.categoryId = categoryId
     if (isActive !== null && isActive !== undefined) where.is_active = isActive === 'true'
     if (isFeatured !== null && isFeatured !== undefined) where.is_featured = isFeatured === 'true'
 
@@ -121,8 +121,8 @@ export async function POST(req: NextRequest) {
 
     const product = await prisma.product.create({
       data: {
-        outlet_id,
-        category_id,
+        outletId: outlet_id,
+        categoryId: category_id,
         sku,
         barcode,
         name,

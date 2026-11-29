@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
       payment_status: 'paid',
       transaction_type: 'sale',
     }
-    if (outletId) where.outlet_id = outletId
+    if (outletId) where.outletId = outletId
     if (startDate || endDate) {
       where.transaction_date = {}
       if (startDate) where.transaction_date.gte = new Date(startDate)

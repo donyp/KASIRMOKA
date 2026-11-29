@@ -61,12 +61,12 @@ export async function PATCH(
     // Buat cash drawer record
     await prisma.cashDrawer.create({
       data: {
-        shift_id: params.id,
+        shiftId: params.id,
         cash_count: closing,
         total_expected: systemCash,
         total_actual: closing,
         difference,
-        closed_by: shift.user_id,
+        closed_by: shift.userId,
         closed_at: new Date(),
         notes,
       },

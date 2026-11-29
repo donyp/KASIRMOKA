@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Ambil permissions dari semua role user di outlet target
-    const userRole = user.userRoles.find((ur) => ur.outlet_id === targetOutlet.id)
+    const userRole = user.userRoles.find((ur) => ur.outletId === targetOutlet.id)
     const permissions = userRole
       ? userRole.role.rolePermissions.map((rp) => rp.permission.name)
       : []
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
           full_name: user.full_name,
           roles: user.userRoles.map((ur) => ({
             role: ur.role.name,
-            outlet_id: ur.outlet_id,
+            outlet_id: ur.outletId,
             outlet_name: ur.outlet.name,
           })),
           permissions,

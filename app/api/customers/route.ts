@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     const skip = (page - 1) * limit
 
     const where: any = {}
-    if (outletId) where.outlet_id = outletId
+    if (outletId) where.outletId = outletId
     if (search) {
       where.OR = [
         { full_name: { contains: search, mode: 'insensitive' } },
@@ -69,12 +69,12 @@ export async function POST(req: NextRequest) {
     }
 
     // Generate customer code
-    const count = await prisma.customer.count({ where: { outlet_id } })
+    const count = await prisma.customer.count({ where: { outletId: outlet_id } })
     const customer_code = `CUST-${String(count + 1).padStart(4, '0')}`
 
     const customer = await prisma.customer.create({
       data: {
-        outlet_id,
+        outletId: outlet_id,
         customer_code,
         full_name,
         email,

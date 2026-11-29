@@ -16,8 +16,8 @@ export async function GET(req: NextRequest) {
     const skip = (page - 1) * limit
 
     const where: any = {}
-    if (outletId) where.outlet_id = outletId
-    if (productId) where.product_id = productId
+    if (outletId) where.outletId = outletId
+    if (productId) where.productId = productId
     if (type) where.type = type
 
     const [mutations, total] = await Promise.all([
@@ -91,10 +91,10 @@ export async function POST(req: NextRequest) {
     // Buat mutasi stok
     const mutation = await prisma.stockMutation.create({
       data: {
-        outlet_id,
-        product_id,
-        product_variant_id: product_variant_id || null,
-        user_id: session.user.id,
+        outletId: outlet_id,
+        productId: product_id,
+        productVariantId: product_variant_id || null,
+        userId: session.user.id,
         type,
         qty_before: qtyAfter - qtyChangeInt,
         qty_change: qtyChangeInt,

@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
     const isActive = searchParams.get('is_active')
 
     const where: any = {}
-    if (outletId) where.outlet_id = outletId
+    if (outletId) where.outletId = outletId
     if (isActive !== null && isActive !== undefined) where.is_active = isActive === 'true'
 
     const vouchers = await prisma.voucher.findMany({
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
 
     const voucher = await prisma.voucher.create({
       data: {
-        outlet_id,
+        outletId: outlet_id,
         code: code.toUpperCase(),
         type,
         value: parseFloat(value),

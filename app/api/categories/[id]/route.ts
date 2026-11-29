@@ -71,7 +71,7 @@ export async function DELETE(
 
     // Cek apakah masih ada produk yang menggunakan kategori ini
     const productCount = await prisma.product.count({
-      where: { category_id: params.id },
+      where: { categoryId: params.id },
     })
     if (productCount > 0) {
       return error('Kategori masih digunakan oleh produk', 400)

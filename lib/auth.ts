@@ -112,7 +112,7 @@ export async function getCurrentUser(): Promise<{
       phone: user.phone,
       roles: user.userRoles.map((ur) => ({
         role: ur.role.name,
-        outlet_id: ur.outlet_id,
+        outlet_id: ur.outletId,
         outlet_name: ur.outlet.name,
       })),
       permissions,

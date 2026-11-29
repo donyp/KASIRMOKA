@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     const skip = (page - 1) * limit
 
     const where: any = {}
-    if (outletId) where.outlet_id = outletId
+    if (outletId) where.outletId = outletId
     if (status) where.status = status
 
     const [shifts, total] = await Promise.all([
@@ -69,8 +69,8 @@ export async function POST(req: NextRequest) {
 
     const shift = await prisma.shift.create({
       data: {
-        outlet_id,
-        user_id,
+        outletId: outlet_id,
+        userId: user_id,
         shift_name,
         opening_cash: parseFloat(opening_cash),
         status: 'open',

@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
     if (!outletId) return validationError({ outlet_id: 'Outlet wajib diisi' })
 
     const settings = await prisma.setting.findMany({
-      where: { outlet_id: outletId },
+      where: { outletId: outletId },
     })
 
     return success(settings)
@@ -37,7 +37,7 @@ export async function PATCH(req: NextRequest) {
 
     // Cari setting existing
     const existing = await prisma.setting.findFirst({
-      where: { outlet_id, key },
+      where: { outletId: outlet_id, key },
     })
 
     let setting
@@ -53,7 +53,7 @@ export async function PATCH(req: NextRequest) {
     } else {
       setting = await prisma.setting.create({
         data: {
-          outlet_id,
+          outletId: outlet_id,
           key,
           value: String(value),
           value_type: value_type || 'string',

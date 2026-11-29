@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
         password_hash: passwordHash,
         full_name,
         is_active: true,
-        outlet_id: outlet.id,
+        outletId: outlet.id,
       },
     })
 
@@ -51,9 +51,9 @@ export async function POST(req: NextRequest) {
     if (kasirRole) {
       await prisma.userRole.create({
         data: {
-          user_id: user.id,
-          role_id: kasirRole.id,
-          outlet_id: outlet.id,
+          userId: user.id,
+          roleId: kasirRole.id,
+          outletId: outlet.id,
         },
       })
     }

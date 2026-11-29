@@ -78,7 +78,7 @@ export async function PATCH(
     const product = await prisma.product.update({
       where: { id: params.id },
       data: {
-        category_id,
+        categoryId: category_id,
         sku,
         barcode,
         name,

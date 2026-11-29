@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     const voucher = await prisma.voucher.findFirst({
       where: {
         code: code.toUpperCase(),
-        outlet_id,
+        outletId: outlet_id,
         is_active: true,
         start_date: { lte: new Date() },
         ...(grand_total > 0 ? { min_spend: { lte: parseFloat(grand_total) } } : {}),
