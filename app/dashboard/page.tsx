@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   TrendingUp,
   ShoppingCart,
@@ -11,6 +12,7 @@ import {
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { useToast } from '@/components/ui/toast'
+import { useAuth } from '@/hooks/useAuth'
 import { api } from '@/lib/api'
 import { formatRupiah, formatDate } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -31,14 +33,27 @@ interface DashboardStats {
 }
 
 export default function DashboardPage() {
+  const router = useRouter()
   const { addToast } = useToast()
+  const { hasPermission, isKasir } = useAuth()
+
+  useEffect(() => {
+    if (isKasir) {
+      router.push('/pos')
+    }
+  }, [isKasir, router])
+
+  if (isKasir) {
+    return null
+  }
 
   // Fetch data dengan cache akurat (staleTime 30 detik)
+  // Hanya fetch jika user punya permission reports.read
   const { data: stats, isLoading, error } = usePageData<DashboardStats | null>(
     ['dashboard', 'stats'],
     '/api/reports/sales',
     { group_by: 'day' },
-    { staleTime: 30_000 }
+    { staleTime: 30_000, enabled: hasPermission('reports.read') }
   )
 
   // Refetch data jika error (misal token expired sudah ditangani oleh api interceptor)
