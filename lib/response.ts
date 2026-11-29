@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 
-export function success(data: any, message?: string, status = 200) {
-  return NextResponse.json(
-    { data, message },
-    { status }
-  )
+export function success(data: any, message?: string, status = 200, meta?: any) {
+  const body: any = { data, message }
+  if (meta) {
+    body.meta = meta
+  }
+  return NextResponse.json(body, { status })
 }
 
 export function error(message: string, status = 400, details?: any) {
