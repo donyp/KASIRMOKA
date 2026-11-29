@@ -33,6 +33,11 @@ model Outlet {
   vouchers      Voucher[]
   customers     Customer[]
   settings      Setting[]
+  userRoles     UserRole[]
+  categories    Category[]
+  promotions    Promotion[]
+  auditLogs     AuditLog[]
+  integrationTokens IntegrationToken[]
 }
 
 // ============================================
@@ -201,6 +206,7 @@ model ProductVariant {
 
   product      Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
   transactionItems TransactionItem[]
+  stockMutations StockMutation[]
 
   @@index([productId])
   @@index([sku])
@@ -248,6 +254,7 @@ model Customer {
   outlet   Outlet          @relation(fields: [outletId], references: [id])
   loyalty  CustomerLoyalty?
   transactions Transaction[]
+  voucherUsages VoucherUsage[]
 
   @@index([outletId])
   @@index([phone])

@@ -3,6 +3,9 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
+# Install OpenSSL (required by Prisma)
+RUN apk add --no-cache openssl
+
 # Install dependencies
 COPY package.json ./
 RUN npm install
@@ -21,6 +24,9 @@ RUN npm run build
 FROM node:20-alpine AS runner
 
 WORKDIR /app
+
+# Install OpenSSL (required by Prisma)
+RUN apk add --no-cache openssl
 
 ENV NODE_ENV production
 ENV NEXT_TELEMETRY_DISABLED 1
