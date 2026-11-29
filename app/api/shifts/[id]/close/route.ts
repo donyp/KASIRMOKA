@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth, requirePermission } from '@/lib/auth'
-import { success, error, notFound } from '@/lib/response'
+import { success, error, notFound, validationError } from '@/lib/response'
 
 export async function PATCH(
   req: NextRequest,

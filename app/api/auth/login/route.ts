@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { comparePassword } from '@/lib/bcrypt'
 import { signAccessToken, signRefreshToken, setTokenCookies } from '@/lib/auth'
-import { success, error, validationError } from '@/lib/response'
+import { success, error, validationError, unauthorized } from '@/lib/response'
 
 export async function POST(req: NextRequest) {
   try {
