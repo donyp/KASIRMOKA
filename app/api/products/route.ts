@@ -33,27 +33,40 @@ export async function GET(req: NextRequest) {
       ]
     }
 
-    if (lowStock === 'true') {
-      where.AND = [
-        { stock: { lte: prisma.raw('stock_minimum') } },
-        { is_active: true },
-      ]
-    }
+    let products: any[]
+    let total: number
 
-    const [products, total] = await Promise.all([
-      prisma.product.findMany({
-        where,
+    if (lowStock === 'true') {
+      const allProducts = await prisma.product.findMany({
+        where: { ...where, is_active: true },
         include: {
           category: true,
           variants: { where: { is_active: true } },
           images: { where: { is_active: true }, orderBy: { sort_order: 'asc' } },
         },
         orderBy: { sort_order: 'asc' },
-        skip,
-        take: limit,
-      }),
-      prisma.product.count({ where }),
-    ])
+      })
+      const lowStockProducts = allProducts.filter((p: any) => p.stock <= p.stock_minimum)
+      total = lowStockProducts.length
+      products = lowStockProducts.slice(skip, skip + limit)
+    } else {
+      const result = await Promise.all([
+        prisma.product.findMany({
+          where,
+          include: {
+            category: true,
+            variants: { where: { is_active: true } },
+            images: { where: { is_active: true }, orderBy: { sort_order: 'asc' } },
+          },
+          orderBy: { sort_order: 'asc' },
+          skip,
+          take: limit,
+        }),
+        prisma.product.count({ where }),
+      ])
+      products = result[0]
+      total = result[1]
+    }
 
     // Convert Decimal to number for JSON
     const serialized = products.map((p) => ({
