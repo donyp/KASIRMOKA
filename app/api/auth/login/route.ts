@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { comparePassword } from '@/lib/bcrypt'
-import { signAccessToken, signRefreshToken, setTokenCookies } from '@/lib/auth'
+import { signAccessToken, signRefreshToken } from '@/lib/auth'
 import { success, error, validationError, unauthorized } from '@/lib/response'
 
 export async function POST(req: NextRequest) {
@@ -72,15 +72,14 @@ export async function POST(req: NextRequest) {
     const accessToken = signAccessToken(payload)
     const refreshToken = signRefreshToken(payload)
 
-    setTokenCookies(accessToken, refreshToken)
-
     // Update last login
     await prisma.user.update({
       where: { id: user.id },
       data: { last_login_at: new Date() },
     })
 
-    return success(
+    // Create response with cookie
+    const response = success(
       {
         user: {
           id: user.id,
@@ -100,6 +99,24 @@ export async function POST(req: NextRequest) {
       },
       'Login berhasil'
     )
+
+    // Set httpOnly cookies on the response
+    response.cookies.set('access_token', accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 15 * 60, // 15 minutes
+    })
+    response.cookies.set('refresh_token', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60, // 7 days
+    })
+
+    return response
   } catch (err: any) {
     console.error('Login error:', err)
     return error('Terjadi kesalahan server', 500)
