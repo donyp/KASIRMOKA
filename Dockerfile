@@ -6,9 +6,12 @@ WORKDIR /app
 # Install OpenSSL (required by Prisma)
 RUN apk add --no-cache openssl
 
-# Install dependencies
+# Clean any cached lock files and node_modules
+RUN rm -f package-lock.json yarn.lock
+
+# Install dependencies (fresh, no platform-specific lock file)
 COPY package.json ./
-RUN npm install
+RUN npm install --no-audit --no-fund
 
 # Copy source code
 COPY . .
