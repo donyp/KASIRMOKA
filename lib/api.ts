@@ -1,3 +1,5 @@
+'use client'
+
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || ''

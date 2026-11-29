@@ -1,3 +1,5 @@
+'use client'
+
 import { usePosStore } from '@/lib/store'
 
 export function usePos() {
