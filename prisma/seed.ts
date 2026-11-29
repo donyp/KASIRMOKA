@@ -88,7 +88,7 @@ async function main() {
 
   // 4. Buat user super_admin
   // Password default: password123
-  const passwordHash = await bcrypt.hash('password123', 12)
+  const passwordHash = '$2a$12$cO3sAsS60uo5MgkOdW5xiuYvMHeT7/13k1InpIlcFgo47ZIFZ5d9m'
   const superAdmin = await prisma.user.create({
     data: {
       outletId: outlet.id,
