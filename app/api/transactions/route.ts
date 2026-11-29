@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
     // Validasi stok dan hitung total
     let subtotal = 0
     let taxTotal = 0
-    const processedItems = []
+    const processedItems: any[] = []
 
     for (const item of items) {
       const product = await prisma.product.findUnique({
@@ -166,7 +166,7 @@ export async function POST(req: NextRequest) {
         price_cost: variant ? Number(variant.price_cost || product.price_cost) : Number(product.price_cost),
         discount_percent: parseFloat(item.discount_percent || 0),
         discount_amount: discAmount,
-        tax_percent,
+        tax_percent: taxPercent,
         tax_amount: itemTax,
         subtotal: itemSubtotal,
         total: itemTotal,
@@ -276,7 +276,7 @@ export async function POST(req: NextRequest) {
       for (const p of payments) {
         await tx.payment.create({
           data: {
-            transaction_id: transaction.id,
+            transactionId: transaction.id,
             method: p.method,
             method_detail: p.method_detail,
             amount: parseFloat(p.amount),

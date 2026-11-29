@@ -26,15 +26,16 @@ export async function POST(
     await prisma.$transaction(async (ptx) => {
       // Kembalikan stok
       for (const item of tx.items) {
+        const qty = Number(item.qty)
         if (item.productVariantId) {
           await ptx.productVariant.update({
             where: { id: item.productVariantId },
-            data: { stock: { increment: Math.floor(item.qty) } },
+            data: { stock: { increment: Math.floor(qty) } },
           })
         } else {
           await ptx.product.update({
             where: { id: item.productId },
-            data: { stock: { increment: Math.floor(item.qty) } },
+            data: { stock: { increment: Math.floor(qty) } },
           })
         }
 
@@ -47,7 +48,7 @@ export async function POST(
             type: 'in',
             reference_type: 'void',
             reference_id: tx.id,
-            qty_change: Math.floor(item.qty),
+            qty_change: Math.floor(Number(item.qty)),
             qty_after: 0,
             notes: `Void transaksi ${tx.transaction_code}: ${reason || '-'}`,
           },

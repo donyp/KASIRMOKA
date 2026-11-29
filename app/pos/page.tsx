@@ -26,7 +26,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { api } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { useToast } from '@/components/ui/toast'
 import { formatRupiah } from '@/lib/utils'
@@ -74,6 +74,7 @@ export default function PosPage() {
     setDiscount,
     setServiceCharge,
     addPayment,
+    updatePayment,
     removePayment,
     clearPayments,
     calculateTotals,
@@ -159,7 +160,10 @@ export default function PosPage() {
           qty: 1,
           unit: 'pcs',
           price_sell: product.price_sell,
+          discount_percent: 0,
+          discount_amount: 0,
           tax_percent: 11,
+          tax_amount: 0,
         })
         setSearchQuery('')
       } else {
@@ -195,7 +199,10 @@ export default function PosPage() {
       qty: 1,
       unit: 'pcs',
       price_sell: product.price_sell,
+      discount_percent: 0,
+      discount_amount: 0,
       tax_percent: 11,
+      tax_amount: 0,
     })
     setSearchQuery('')
     searchInputRef.current?.focus()
@@ -233,6 +240,12 @@ export default function PosPage() {
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault()
     setProcessing(true)
+
+    if (!user) {
+      addToast({ title: 'User tidak ditemukan', variant: 'error' })
+      setProcessing(false)
+      return
+    }
 
     try {
       const response = await api.post('/api/transactions', {

@@ -43,3 +43,6 @@ coverage/
 
 # Turbopack
 .turbo
+
+# TypeScript build info
+tsconfig.tsbuildinfo

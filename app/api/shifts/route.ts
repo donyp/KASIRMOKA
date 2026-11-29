@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     // Cek apakah sudah ada shift open untuk user ini
     const existingOpen = await prisma.shift.findFirst({
       where: {
-        user_id,
+        userId: user_id,
         status: 'open',
       },
     })

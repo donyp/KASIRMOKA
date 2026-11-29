@@ -35,21 +35,23 @@ export async function POST(req: NextRequest) {
 
     // Hitung diskon
     let discountAmount = 0
+    const voucherValue = Number(voucher.value)
+    const voucherMaxDiscount = voucher.max_discount ? Number(voucher.max_discount) : null
     if (voucher.type === 'percent') {
-      discountAmount = (parseFloat(grand_total) * voucher.value) / 100
-      if (voucher.max_discount && discountAmount > voucher.max_discount) {
-        discountAmount = voucher.max_discount
+      discountAmount = (parseFloat(grand_total) * voucherValue) / 100
+      if (voucherMaxDiscount && discountAmount > voucherMaxDiscount) {
+        discountAmount = voucherMaxDiscount
       }
     } else if (voucher.type === 'fixed_amount') {
-      discountAmount = voucher.value
+      discountAmount = voucherValue
     }
 
     return success({
       code: voucher.code,
       type: voucher.type,
       discount_amount: Math.round(discountAmount * 100) / 100,
-      max_discount: voucher.max_discount ? Number(voucher.max_discount) : null,
-      message: `Diskon ${voucher.value}${voucher.type === 'percent' ? '%' : ''} berhasil diterapkan`,
+      max_discount: voucherMaxDiscount,
+      message: `Diskon ${voucherValue}${voucher.type === 'percent' ? '%' : ''} berhasil diterapkan`,
     })
   } catch (err: any) {
     if (err.message === 'UNAUTHORIZED') return error('Unauthorized', 401)

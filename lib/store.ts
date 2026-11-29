@@ -163,7 +163,7 @@ interface PosState {
   change_amount: number
 
   // Actions
-  addItem: (item: Omit<CartItem, 'subtotal' | 'total'> & { subtotal?: number; total?: number }) => void
+  addItem: (item: Omit<CartItem, 'id' | 'subtotal' | 'total' | 'tax_amount'> & { id?: string; tax_amount?: number; subtotal?: number; total?: number }) => void
   updateItemQty: (id: string, qty: number) => void
   updateItemDiscount: (id: string, percent: number, amount: number) => void
   removeItem: (id: string) => void

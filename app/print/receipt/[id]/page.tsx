@@ -174,7 +174,7 @@ export default function ReceiptPrintPage({
               </tr>
             ))}
             <tr>
-              <td colSpan="3" className="receipt-divider-dashed pt-2"></td>
+              <td colSpan={3} className="receipt-divider-dashed pt-2"></td>
             </tr>
             <tr>
               <td className="text-right text-xs text-gray-500">Total Item</td>

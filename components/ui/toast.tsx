@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { cn } from '@/lib/utils'
 
 interface Toast {
   id: string
@@ -74,7 +75,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <toast.context.Provider value={{ toasts: state.toasts, addToast, removeToast }}>
+    <ToastContext.Provider value={{ toasts: state.toasts, addToast, removeToast }}>
       {children}
       <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
         {state.toasts.map((toast) => (
@@ -101,7 +102,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           </div>
         ))}
       </div>
-    </toast.context.Provider>
+    </ToastContext.Provider>
   )
 }
 
@@ -111,7 +112,7 @@ const ToastContext = React.createContext<{
   removeToast: (id: string) => void
 }>({ toasts: [], addToast: () => {}, removeToast: () => {} })
 
-toast.context = ToastContext
+// toast.context = ToastContext (removed - not needed)
 
 export function useToast() {
   const context = React.useContext(ToastContext)

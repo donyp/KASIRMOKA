@@ -72,15 +72,18 @@ export function useAuth() {
     isLoading,
     login,
     logout,
+    clearAuth: logout,
     getRedirectPath,
     setOutlet: (outlet: any) => {
       const current = useAuthStore.getState()
-      storeSetAuth({
-        user: current.user,
-        outlet,
-        access_token: current.access_token || '',
-        refresh_token: current.refresh_token || '',
-      })
+      if (current.user) {
+        storeSetAuth({
+          user: current.user,
+          outlet,
+          access_token: current.access_token || '',
+          refresh_token: current.refresh_token || '',
+        })
+      }
     },
     hasPermission: storeHasPermission,
     hasRole: storeHasRole,

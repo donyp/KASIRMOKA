@@ -2,8 +2,8 @@ import jwt from 'jsonwebtoken'
 import { cookies } from 'next/headers'
 import { prisma } from '@/lib/prisma'
 
-const JWT_SECRET = process.env.NEXTAUTH_SECRET
-const JWT_REFRESH_SECRET = process.env.NEXTAUTH_REFRESH_SECRET || process.env.NEXTAUTH_SECRET
+const JWT_SECRET = process.env.NEXTAUTH_SECRET || 'default-secret-change-in-production'
+const JWT_REFRESH_SECRET = process.env.NEXTAUTH_REFRESH_SECRET || process.env.NEXTAUTH_SECRET || 'default-secret-change-in-production'
 const ACCESS_TTL = '15m'
 const REFRESH_TTL = '7d'
 

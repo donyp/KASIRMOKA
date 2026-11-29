@@ -91,7 +91,7 @@ async function main() {
   const passwordHash = await bcrypt.hash('password123', 12)
   const superAdmin = await prisma.user.create({
     data: {
-      outlet_id: outlet.id,
+      outletId: outlet.id,
       email: 'admin@kasirweb.com',
       password_hash: passwordHash,
       full_name: 'Administrator',
@@ -104,9 +104,9 @@ async function main() {
   // 5. Assign role super_admin ke user
   await prisma.userRole.create({
     data: {
-      user_id: superAdmin.id,
-      role_id: roles[0].id, // super_admin
-      outlet_id: outlet.id,
+      userId: superAdmin.id,
+      roleId: roles[0].id, // super_admin
+      outletId: outlet.id,
     },
   })
 
@@ -115,8 +115,8 @@ async function main() {
     createdPermissions.map((perm) =>
       prisma.rolePermission.create({
         data: {
-          role_id: roles[0].id,
-          permission_id: perm.id,
+          roleId: roles[0].id,
+          permissionId: perm.id,
         },
       })
     )
@@ -125,7 +125,7 @@ async function main() {
   // 7. Buat user kasir contoh
   const kasir = await prisma.user.create({
     data: {
-      outlet_id: outlet.id,
+      outletId: outlet.id,
       email: 'kasir@tokosembako.com',
       password_hash: passwordHash,
       full_name: 'Budi Santoso',
@@ -135,9 +135,9 @@ async function main() {
   })
   await prisma.userRole.create({
     data: {
-      user_id: kasir.id,
-      role_id: roles[2].id, // kasir
-      outlet_id: outlet.id,
+      userId: kasir.id,
+      roleId: roles[2].id, // kasir
+      outletId: outlet.id,
     },
   })
   console.log('✅ Kasir created:', kasir.full_name)
@@ -146,7 +146,7 @@ async function main() {
   const categories = await Promise.all([
     prisma.category.create({
       data: {
-        outlet_id: outlet.id,
+        outletId: outlet.id,
         name: 'Minuman',
         slug: 'minuman',
         color: '#3b82f6',
@@ -154,7 +154,7 @@ async function main() {
     }),
     prisma.category.create({
       data: {
-        outlet_id: outlet.id,
+        outletId: outlet.id,
         name: 'Makanan',
         slug: 'makanan',
         color: '#16a34a',
@@ -162,7 +162,7 @@ async function main() {
     }),
     prisma.category.create({
       data: {
-        outlet_id: outlet.id,
+        outletId: outlet.id,
         name: 'Sembako',
         slug: 'sembako',
         color: '#d97706',
@@ -175,8 +175,8 @@ async function main() {
   const products = await Promise.all([
     prisma.product.create({
       data: {
-        outlet_id: outlet.id,
-        category_id: categories[0].id,
+        outletId: outlet.id,
+        categoryId: categories[0].id,
         sku: 'KPI-001',
         barcode: '8999999999999',
         name: 'Kopi Susu',
@@ -196,8 +196,8 @@ async function main() {
     }),
     prisma.product.create({
       data: {
-        outlet_id: outlet.id,
-        category_id: categories[0].id,
+        outletId: outlet.id,
+        categoryId: categories[0].id,
         sku: 'TEH-002',
         barcode: '8999999999998',
         name: 'Teh Manis',
@@ -217,8 +217,8 @@ async function main() {
     }),
     prisma.product.create({
       data: {
-        outlet_id: outlet.id,
-        category_id: categories[1].id,
+        outletId: outlet.id,
+        categoryId: categories[1].id,
         sku: 'NAS-003',
         barcode: '8999999999997',
         name: 'Nasi Goreng',
@@ -238,8 +238,8 @@ async function main() {
     }),
     prisma.product.create({
       data: {
-        outlet_id: outlet.id,
-        category_id: categories[2].id,
+        outletId: outlet.id,
+        categoryId: categories[2].id,
         sku: 'BER-004',
         barcode: '8999999999996',
         name: 'Beras Premium 5kg',
@@ -263,10 +263,10 @@ async function main() {
   // 10. Buat setting default
   await prisma.setting.createMany({
     data: [
-      { outlet_id: outlet.id, key: 'tax_default', value: '11', value_type: 'number', description: 'PPN default' },
-      { outlet_id: outlet.id, key: 'currency', value: 'IDR', value_type: 'string', description: 'Mata uang' },
-      { outlet_id: outlet.id, key: 'receipt_footer', value: 'Terima kasih telah berbelanja', value_type: 'string', description: 'Footer struk' },
-      { outlet_id: outlet.id, key: 'low_stock_notif', value: 'true', value_type: 'boolean', description: 'Notifikasi stok rendah' },
+      { outletId: outlet.id, key: 'tax_default', value: '11', value_type: 'number', description: 'PPN default' },
+      { outletId: outlet.id, key: 'currency', value: 'IDR', value_type: 'string', description: 'Mata uang' },
+      { outletId: outlet.id, key: 'receipt_footer', value: 'Terima kasih telah berbelanja', value_type: 'string', description: 'Footer struk' },
+      { outletId: outlet.id, key: 'low_stock_notif', value: 'true', value_type: 'boolean', description: 'Notifikasi stok rendah' },
     ],
   })
   console.log('✅ Settings created')

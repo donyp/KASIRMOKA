@@ -48,7 +48,7 @@ export default function LoginPage() {
       })
 
       // Redirect sesuai role: kasir langsung ke POS, admin/owner ke dashboard
-      router.push(loginRedirectPath || '/dashboard')
+      router.push(redirectPath || '/dashboard')
     } catch (error: any) {
       const message = error.response?.data?.error?.message || 'Login gagal. Silakan coba lagi.'
       addToast({

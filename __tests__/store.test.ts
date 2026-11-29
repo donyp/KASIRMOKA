@@ -8,6 +8,7 @@ describe('POS Store', () => {
   describe('addItem', () => {
     it('should add a new item to cart', () => {
       usePosStore.getState().addItem({
+        id: 'item-1',
         product_id: 'prod-1',
         sku: 'SKU-001',
         name: 'Kopi Susu',
@@ -17,6 +18,7 @@ describe('POS Store', () => {
         discount_percent: 0,
         discount_amount: 0,
         tax_percent: 11,
+        tax_amount: 0,
       })
 
       const items = usePosStore.getState().items
@@ -28,6 +30,7 @@ describe('POS Store', () => {
 
     it('should increase qty if item already exists', () => {
       usePosStore.getState().addItem({
+        id: 'item-1',
         product_id: 'prod-1',
         sku: 'SKU-001',
         name: 'Kopi Susu',
@@ -37,6 +40,7 @@ describe('POS Store', () => {
         discount_percent: 0,
         discount_amount: 0,
         tax_percent: 11,
+        tax_amount: 0,
       })
 
       usePosStore.getState().addItem({
@@ -58,6 +62,7 @@ describe('POS Store', () => {
 
     it('should add different products separately', () => {
       usePosStore.getState().addItem({
+        id: 'item-1',
         product_id: 'prod-1',
         sku: 'SKU-001',
         name: 'Kopi Susu',
@@ -67,6 +72,7 @@ describe('POS Store', () => {
         discount_percent: 0,
         discount_amount: 0,
         tax_percent: 11,
+        tax_amount: 0,
       })
 
       usePosStore.getState().addItem({
@@ -89,6 +95,7 @@ describe('POS Store', () => {
   describe('updateItemQty', () => {
     it('should update item quantity', () => {
       usePosStore.getState().addItem({
+        id: 'item-1',
         product_id: 'prod-1',
         sku: 'SKU-001',
         name: 'Kopi Susu',
@@ -98,6 +105,7 @@ describe('POS Store', () => {
         discount_percent: 0,
         discount_amount: 0,
         tax_percent: 11,
+        tax_amount: 0,
       })
 
       const itemId = usePosStore.getState().items[0].id
@@ -115,6 +123,7 @@ describe('POS Store', () => {
   describe('removeItem', () => {
     it('should remove item from cart', () => {
       usePosStore.getState().addItem({
+        id: 'item-1',
         product_id: 'prod-1',
         sku: 'SKU-001',
         name: 'Kopi Susu',
@@ -124,6 +133,7 @@ describe('POS Store', () => {
         discount_percent: 0,
         discount_amount: 0,
         tax_percent: 11,
+        tax_amount: 0,
       })
 
       const itemId = usePosStore.getState().items[0].id
@@ -136,6 +146,7 @@ describe('POS Store', () => {
   describe('clearCart', () => {
     it('should clear all cart data', () => {
       usePosStore.getState().addItem({
+        id: 'item-1',
         product_id: 'prod-1',
         sku: 'SKU-001',
         name: 'Kopi Susu',
@@ -145,6 +156,7 @@ describe('POS Store', () => {
         discount_percent: 0,
         discount_amount: 0,
         tax_percent: 11,
+        tax_amount: 0,
       })
 
       usePosStore.getState().setCustomer('cust-1', 'John Doe')
@@ -239,6 +251,7 @@ describe('POS Store', () => {
 
     it('should calculate change correctly', () => {
       usePosStore.getState().addItem({
+        id: 'item-1',
         product_id: 'prod-1',
         sku: 'SKU-001',
         name: 'Kopi Susu',
@@ -248,6 +261,7 @@ describe('POS Store', () => {
         discount_percent: 0,
         discount_amount: 0,
         tax_percent: 11,
+        tax_amount: 0,
       })
 
       usePosStore.getState().addPayment({

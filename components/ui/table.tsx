@@ -28,6 +28,7 @@ interface TableHeadProps extends React.HTMLAttributes<HTMLTableCellElement> {
 
 interface TableCellProps extends React.HTMLAttributes<HTMLTableCellElement> {
   children: React.ReactNode
+  colSpan?: number
 }
 
 export function Table({ children, className, stickyHeader = false, ...props }: TableProps) {

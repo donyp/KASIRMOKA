@@ -25,8 +25,7 @@ export default function ProductsPage() {
   )
 
   // Mutation hapus produk dengan invalidasi cache otomatis
-  const deleteMutation = usePageMutation({
-    mutationKey: ['delete-product'],
+  const deleteMutation = usePageMutation(['delete-product'], {
     mutationFn: async (id: string) => {
       await api.delete(`/api/products/${id}`)
       return id
@@ -36,6 +35,11 @@ export default function ProductsPage() {
       addToast({ title: 'Produk berhasil dihapus', variant: 'success' })
     },
   })
+
+  const handleDeleteClick = (id: string) => {
+    if (!confirm('Yakin ingin menghapus produk ini?')) return
+    deleteMutation.mutate(id)
+  }
 
   const handleDelete = (id: string) => {
     if (!confirm('Yakin ingin menghapus produk ini?')) return
@@ -136,7 +140,7 @@ export default function ProductsPage() {
                     <Button
                       variant="danger"
                       size="sm"
-                      onClick={() => handleDelete(product.id)}
+                      onClick={() => handleDeleteClick(product.id)}
                       disabled={deleteMutation.isPending}
                     >
                       <Trash2 className="w-3 h-3" />

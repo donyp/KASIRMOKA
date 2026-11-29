@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
         include: {
           category: true,
           variants: { where: { is_active: true } },
-          images: { where: { is_active: true }, orderBy: { sort_order: 'asc' } },
+          images: { orderBy: { sort_order: 'asc' } },
         },
         orderBy: { sort_order: 'asc' },
       })
@@ -56,7 +56,7 @@ export async function GET(req: NextRequest) {
           include: {
             category: true,
             variants: { where: { is_active: true } },
-            images: { where: { is_active: true }, orderBy: { sort_order: 'asc' } },
+            images: { orderBy: { sort_order: 'asc' } },
           },
           orderBy: { sort_order: 'asc' },
           skip,
@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
       price_sell: Number(p.price_sell),
       price_cost: p.price_cost ? Number(p.price_cost) : null,
       tax_percent: Number(p.tax_percent),
-      variants: p.variants.map((v) => ({
+      variants: p.variants.map((v: any) => ({
         ...v,
         price_sell: Number(v.price_sell),
         price_cost: v.price_cost ? Number(v.price_cost) : null,
