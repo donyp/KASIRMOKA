@@ -452,6 +452,30 @@ INSERT INTO "RolePermission" (id, "roleId", "permissionId", created_at)
 SELECT gen_random_uuid(), '11111111-1111-1111-1111-111111111111', id, NOW() FROM "Permission"
 ON CONFLICT ("roleId", "permissionId") DO NOTHING;
 
+-- 4b. Assign permissions ke kasir
+INSERT INTO "RolePermission" (id, "roleId", "permissionId", created_at)
+SELECT gen_random_uuid(), '33333333-3333-3333-3333-333333333333', id, NOW()
+FROM "Permission" WHERE name IN ('products.read', 'transactions.create', 'transactions.read', 'customers.read', 'shifts.manage')
+ON CONFLICT ("roleId", "permissionId") DO NOTHING;
+
+-- 4c. Assign permissions ke admin_cabang
+INSERT INTO "RolePermission" (id, "roleId", "permissionId", created_at)
+SELECT gen_random_uuid(), '22222222-2222-2222-2222-222222222222', id, NOW()
+FROM "Permission" WHERE name != 'users.manage'
+ON CONFLICT ("roleId", "permissionId") DO NOTHING;
+
+-- 4d. Assign permissions ke gudang
+INSERT INTO "RolePermission" (id, "roleId", "permissionId", created_at)
+SELECT gen_random_uuid(), '44444444-4444-4444-4444-444444444444', id, NOW()
+FROM "Permission" WHERE name IN ('products.create', 'products.read', 'products.update', 'products.delete', 'shifts.manage')
+ON CONFLICT ("roleId", "permissionId") DO NOTHING;
+
+-- 4e. Assign permissions ke akuntan
+INSERT INTO "RolePermission" (id, "roleId", "permissionId", created_at)
+SELECT gen_random_uuid(), '55555555-5555-5555-5555-555555555555', id, NOW()
+FROM "Permission" WHERE name IN ('reports.read', 'reports.export', 'transactions.read')
+ON CONFLICT ("roleId", "permissionId") DO NOTHING;
+
 -- 5. Buat user super_admin (password: password123)
 INSERT INTO "User" (id, "outletId", email, password_hash, full_name, phone, is_active, created_at, updated_at)
 VALUES (

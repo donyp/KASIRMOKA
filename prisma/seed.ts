@@ -122,6 +122,66 @@ async function main() {
     )
   )
 
+  // 6b. Assign permissions ke kasir
+  const kasirPerms = ['products.read', 'transactions.create', 'transactions.read', 'customers.read', 'shifts.manage']
+  await Promise.all(
+    createdPermissions
+      .filter((p) => kasirPerms.includes(p.name))
+      .map((perm) =>
+        prisma.rolePermission.create({
+          data: {
+            roleId: roles[2].id, // kasir
+            permissionId: perm.id,
+          },
+        })
+      )
+  )
+
+  // 6c. Assign permissions ke admin_cabang
+  const adminPerms = createdPermissions.map((p) => p.name) // semua kecuali users.manage
+  await Promise.all(
+    createdPermissions
+      .filter((p) => adminPerms.includes(p.name) && p.name !== 'users.manage')
+      .map((perm) =>
+        prisma.rolePermission.create({
+          data: {
+            roleId: roles[1].id, // admin_cabang
+            permissionId: perm.id,
+          },
+        })
+      )
+  )
+
+  // 6d. Assign permissions ke gudang
+  const gudangPerms = ['products.create', 'products.read', 'products.update', 'products.delete', 'shifts.manage']
+  await Promise.all(
+    createdPermissions
+      .filter((p) => gudangPerms.includes(p.name))
+      .map((perm) =>
+        prisma.rolePermission.create({
+          data: {
+            roleId: roles[3].id, // gudang
+            permissionId: perm.id,
+          },
+        })
+      )
+  )
+
+  // 6e. Assign permissions ke akuntan
+  const akuntanPerms = ['reports.read', 'reports.export', 'transactions.read']
+  await Promise.all(
+    createdPermissions
+      .filter((p) => akuntanPerms.includes(p.name))
+      .map((perm) =>
+        prisma.rolePermission.create({
+          data: {
+            roleId: roles[4].id, // akuntan
+            permissionId: perm.id,
+          },
+        })
+      )
+  )
+
   // 7. Buat user kasir contoh
   const kasir = await prisma.user.create({
     data: {
