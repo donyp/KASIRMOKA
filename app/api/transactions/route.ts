@@ -221,8 +221,8 @@ export async function POST(req: NextRequest) {
         await tx.transactionItem.create({
           data: {
             transactionId: transaction.id,
-            productId: item.product_id,
-            productVariantId: item.product_variant_id || null,
+            productId: item.productId,
+            productVariantId: item.productVariantId || null,
             sku_snapshot: item.sku_snapshot,
             name_snapshot: item.name_snapshot,
             barcode_snapshot: item.barcode_snapshot,
@@ -242,14 +242,14 @@ export async function POST(req: NextRequest) {
         })
 
         // Kurangi stok produk
-        if (item.product_variant_id) {
+        if (item.productVariantId) {
           await tx.productVariant.update({
-            where: { id: item.product_variant_id },
+            where: { id: item.productVariantId },
             data: { stock: { decrement: Math.floor(item.qty) } },
           })
         } else {
           await tx.product.update({
-            where: { id: item.product_id },
+            where: { id: item.productId },
             data: { stock: { decrement: Math.floor(item.qty) } },
           })
         }
@@ -258,8 +258,8 @@ export async function POST(req: NextRequest) {
         await tx.stockMutation.create({
           data: {
             outletId: outlet_id,
-            productId: item.product_id,
-            productVariantId: item.product_variant_id || null,
+            productId: item.productId,
+            productVariantId: item.productVariantId || null,
             userId: user_id,
             type: 'out',
             reference_type: 'transaction',
