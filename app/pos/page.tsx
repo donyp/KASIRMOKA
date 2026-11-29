@@ -12,7 +12,7 @@ import {
   Phone,
   QrCode,
   Banknote,
-  Print,
+  Printer,
   ArrowLeft,
   CheckCircle,
   AlertCircle,
@@ -354,7 +354,7 @@ export default function PosPage() {
               </>
             ) : (
               <>
-                <Print className={cn('w-5 h-5 mr-2', isCompact ? 'w-6 h-6' : '')} /> Bayar & Cetak Struk
+                <Printer className={cn('w-5 h-5 mr-2', isCompact ? 'w-6 h-6' : '')} /> Bayar & Cetak Struk
               </>
             )}
           </Button>
