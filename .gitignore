@@ -49,3 +49,9 @@ tsconfig.tsbuildinfo
 
 # Next.js generated
 next-env.d.ts
+<<<<<<< HEAD
+=======
+
+# Package lock (platform-specific)
+package-lock.json
+>>>>>>> 299875a (fix: Add QueryProvider, fix app/page.tsx (client component), resolve all build errors)
