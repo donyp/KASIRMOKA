@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation'
 import { Sidebar } from './sidebar'
 import { Topbar } from './topbar'
+import { AuthGuard } from '../auth/AuthGuard'
 
 // Routes yang tidak perlu sidebar/topbar (auth pages)
 const authRoutes = ['/login', '/register', '/forgot-password', '/reset-password']
@@ -16,7 +17,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <>
+    <AuthGuard>
       <Topbar />
       <div className="flex-1 flex overflow-hidden">
         <Sidebar />
@@ -24,6 +25,6 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
-    </>
+    </AuthGuard>
   )
 }

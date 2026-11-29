@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server'
 
 // Route halaman yang dilindungi autentikasi
 const protectedPageRoutes = [
+  '/',
   '/dashboard',
   '/pos',
   '/products',
@@ -12,63 +13,31 @@ const protectedPageRoutes = [
   '/users',
   '/shifts',
   '/transactions',
+  '/print',
 ]
 
 // Route halaman auth (redirect ke dashboard jika sudah login)
 const authPageRoutes = ['/login', '/register', '/forgot-password']
 
-// Route API yang dilindungi (kecuali health, auth public)
-const protectedApiRoutes = [
-  '/api/products',
-  '/api/transactions',
-  '/api/shifts',
-  '/api/customers',
-  '/api/reports',
-  '/api/settings',
-  '/api/users',
-  '/api/outlets',
-]
-
-const publicApiRoutes = [
-  '/api/auth/login',
-  '/api/auth/register',
-  '/api/auth/refresh',
-  '/api/health',
-]
-
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // === Handle API Routes ===
-  if (pathname.startsWith('/api/')) {
-    // Health & public auth tidak perlu token
-    const isPublicApi = publicApiRoutes.some((route) => pathname.startsWith(route))
-    if (isPublicApi) return NextResponse.next()
-
-    // Cek token untuk API terlindungi
-    const isProtectedApi = protectedApiRoutes.some((route) => pathname.startsWith(route))
-    if (isProtectedApi) {
-      const token = request.cookies.get('access_token')?.value
-      if (!token) {
-        return NextResponse.json({ error: { code: 'UNAUTHORIZED', message: 'Token diperlukan' } }, { status: 401 })
-      }
-      // Validasi JWT sederhana (delegate ke route handler untuk detail)
-      return NextResponse.next()
-    }
-
-    return NextResponse.next()
-  }
-
-  // === Handle Page Routes ===
-  const isProtectedPage = protectedPageRoutes.some((route) => pathname.startsWith(route))
-  const isAuthPage = authPageRoutes.some((route) => pathname.startsWith(route))
+  // Cek token
   const token = request.cookies.get('access_token')?.value
   const isAuthenticated = !!token
 
+  // Cek apakah route dilindungi
+  const isProtectedPage = protectedPageRoutes.some((route) =>
+    route === '/' ? pathname === '/' : pathname.startsWith(route)
+  )
+  const isAuthPage = authPageRoutes.some((route) => pathname.startsWith(route))
+
+  // Jika belum login dan mencoba akses route dilindungi -> redirect ke login
   if (isProtectedPage && !isAuthenticated) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
+  // Jika sudah login dan akses route auth -> redirect ke dashboard
   if (isAuthPage && isAuthenticated) {
     return NextResponse.redirect(new URL('/dashboard', request.url))
   }
@@ -78,6 +47,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/',
     '/dashboard/:path*',
     '/pos/:path*',
     '/products/:path*',
@@ -87,9 +57,9 @@ export const config = {
     '/users/:path*',
     '/shifts/:path*',
     '/transactions/:path*',
+    '/print/:path*',
     '/login',
     '/register',
     '/forgot-password',
-    '/api/:path*',
   ],
 }
