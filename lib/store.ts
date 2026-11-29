@@ -220,6 +220,7 @@ export const usePosStore = create<PosState>((set, get) => ({
                 ...i,
                 qty: i.qty + qty,
                 subtotal: i.subtotal + subtotal,
+                tax_amount: i.tax_amount + taxAmount,
                 total: i.total + total,
               }
             : i
@@ -233,6 +234,7 @@ export const usePosStore = create<PosState>((set, get) => ({
             ...item,
             id: item.id || generateId(),
             subtotal,
+            tax_amount: taxAmount,
             total,
           },
         ],
@@ -256,7 +258,7 @@ export const usePosStore = create<PosState>((set, get) => ({
 
     set({
       items: items.map((i) =>
-        i.id === id ? { ...i, qty, subtotal, total } : i
+        i.id === id ? { ...i, qty, subtotal, tax_amount: taxAmount, total } : i
       ),
     })
     get().calculateTotals()
@@ -276,7 +278,7 @@ export const usePosStore = create<PosState>((set, get) => ({
 
     set({
       items: items.map((i) =>
-        i.id === id ? { ...i, discount_percent: percent, discount_amount: amount, subtotal, total } : i
+        i.id === id ? { ...i, discount_percent: percent, discount_amount: amount, subtotal, tax_amount: taxAmount, total } : i
       ),
     })
     get().calculateTotals()

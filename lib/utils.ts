@@ -13,7 +13,7 @@ export function formatRupiah(amount: number | string): string {
     currency: 'IDR',
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(num)
+  }).format(num).replace(/\u00A0/g, ' ')
 }
 
 export function formatDate(date: string | Date): string {
