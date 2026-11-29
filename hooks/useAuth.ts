@@ -16,6 +16,12 @@ export function useAuth() {
 
   // Sinkronisasi user dari server (cookie-based auth)
   useEffect(() => {
+    // Skip session check on auth pages
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/login')) {
+      setIsLoading(false)
+      return
+    }
+
     const loadSession = async () => {
       try {
         const response = await api.get('/api/auth/me')
