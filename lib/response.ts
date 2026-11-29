@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-export function success(data: any, message?: string, status = 200, meta?: any) {
+export function success(data: any, message?: string | null, status = 200, meta?: any) {
   const body: any = { data, message }
   if (meta) {
     body.meta = meta
