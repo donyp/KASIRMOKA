@@ -1,0 +1,250 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-body: #ffffff;
+    --bg-surface: #f3f4f6;
+    --bg-sidebar: #1f2937;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+    --border: #e5e7eb;
+    --accent-primary: #2563eb;
+    --accent-success: #16a34a;
+    --accent-danger: #dc2626;
+    --accent-warning: #d97706;
+    --accent-info: #0891b2;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Scrollbar custom */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400;
+  }
+
+  /* Focus visible */
+  :focus-visible {
+    @apply outline-none ring-2 ring-blue-500 ring-offset-2;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md
+           hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+           disabled:opacity-50 disabled:pointer-events-none transition-colors;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-gray-900 bg-gray-200 rounded-md
+           hover:bg-gray-300 active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2
+           disabled:opacity-50 disabled:pointer-events-none transition-colors;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md
+           hover:bg-red-700 active:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2
+           disabled:opacity-50 disabled:pointer-events-none transition-colors;
+  }
+
+  .input-default {
+    @apply flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm
+           placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .card-default {
+    @apply rounded-lg border border-gray-200 bg-white shadow-sm p-6;
+  }
+
+  .badge-default {
+    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ============================================
+   PRINT STYLES — Struk Termal / Kertas
+   ============================================ */
+@media print {
+  * {
+    @apply bg-white text-black border-black;
+    box-shadow: none !important;
+  }
+
+  body {
+    @apply bg-white text-black;
+    font-size: 12px;
+    line-height: 1.3;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Sembunyikan elemen yang tidak perlu dicetak */
+  .no-print,
+  .sidebar,
+  .topbar,
+  .no-print-btn,
+  [class*="sidebar"],
+  [class*="topbar"],
+  nav,
+  aside,
+  header,
+  .action-buttons,
+  .btn-print,
+  .btn-cancel,
+  .flex.space-y-4 > div:last-child > button,
+  .bg-blue-50.p-4.rounded-xl {
+    display: none !important;
+  }
+
+  /* Hanya tampilkan konten struk */
+  .receipt-container,
+  .receipt-print {
+    display: block !important;
+    width: 80mm;
+    max-width: 80mm;
+    margin: 0 auto;
+    padding: 0;
+    background: white !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .receipt-header {
+    text-align: center;
+    border-bottom: 2px solid black;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+
+  .receipt-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin: 2px 0;
+  }
+
+  .receipt-meta {
+    font-size: 10px;
+    color: #333;
+    margin: 2px 0;
+  }
+
+  .receipt-divider {
+    border-bottom: 1px solid black;
+    margin: 4px 0;
+  }
+
+  .receipt-divider-dashed {
+    border-bottom: 1px dashed black;
+    margin: 4px 0;
+  }
+
+  .receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  .receipt-table th,
+  .receipt-table td {
+    padding: 2px 0;
+    text-align: left;
+    border: none;
+  }
+
+  .receipt-table .text-right {
+    text-align: right;
+  }
+
+  .receipt-total {
+    font-size: 13px;
+    font-weight: bold;
+    border-top: 2px solid black;
+    padding-top: 4px;
+    margin-top: 4px;
+  }
+
+  .receipt-payment {
+    margin: 6px 0;
+    font-size: 11px;
+  }
+
+  .receipt-footer {
+    margin-top: 6px;
+    font-size: 10px;
+    color: #666;
+    text-align: center;
+  }
+
+  .receipt-qr {
+    text-align: center;
+    margin: 4px 0;
+  }
+
+  /* Ukuran kertas struk (thermal 80mm) */
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  /* Hapus semua background dan shadow saat print */
+  .card,
+  .shadow-lg,
+  .shadow-sm,
+  .bg-gray-50,
+  .bg-blue-50,
+  .border {
+    background: white !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* Teks hitam untuk print */
+  .text-gray-900,
+  .text-blue-900,
+  .text-blue-600,
+  .text-green-600,
+  .text-red-600 {
+    color: black !important;
+  }
+}
+
+/* Gaya layar (non-print) */
+.receipt-container {
+  display: none;
+}
+
+.btn-print-receipt {
+  @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md
+         hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+         transition-colors;
+}

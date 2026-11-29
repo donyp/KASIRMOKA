@@ -1,0 +1,601 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// 1. OUTLET — Cabang / Toko
+// ============================================
+model Outlet {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String   @db.VarChar(100)
+  slug          String   @unique @db.VarChar(100)
+  address       String?  @db.Text
+  phone         String?  @db.VarChar(20)
+  email         String?  @db.VarChar(100)
+  npwp          String?  @db.VarChar(20)
+  logo_url      String?  @db.Text
+  timezone      String   @default("Asia/Jakarta") @db.VarChar(50)
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  deleted_at    DateTime?
+
+  users         User[]
+  products      Product[]
+  transactions  Transaction[]
+  shifts        Shift[]
+  stockMutations StockMutation[]
+  vouchers      Voucher[]
+  customers     Customer[]
+  settings      Setting[]
+}
+
+// ============================================
+// 2. ROLE & PERMISSION — RBAC
+// ============================================
+model Role {
+  id          String     @id @default(uuid()) @db.Uuid
+  name        String     @db.VarChar(50)
+  description String?
+  is_system   Boolean    @default(false)
+  created_at  DateTime   @default(now())
+  updated_at  DateTime   @updatedAt
+
+  userRoles    UserRole[]
+  rolePermissions RolePermission[]
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(100)
+  module      String   @db.VarChar(50)
+  action      String   @db.VarChar(50)
+  description String?
+  created_at  DateTime @default(now())
+
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  id            String   @id @default(uuid()) @db.Uuid
+  roleId        String   @db.Uuid
+  permissionId  String   @db.Uuid
+  created_at    DateTime @default(now())
+
+  role        Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission  Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+}
+
+model UserRole {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  roleId    String   @db.Uuid
+  outletId  String   @db.Uuid
+  created_at DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role    Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  outlet  Outlet @relation(fields: [outletId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId, outletId])
+}
+
+// ============================================
+// 3. USER — Karyawan / Admin
+// ============================================
+model User {
+  id            String     @id @default(uuid()) @db.Uuid
+  outletId      String     @db.Uuid
+  email         String     @unique @db.VarChar(255)
+  password_hash String     @db.VarChar(255)
+  full_name     String     @db.VarChar(100)
+  phone         String?    @db.VarChar(20)
+  avatar_url    String?    @db.Text
+  is_active     Boolean    @default(true)
+  email_verified DateTime? 
+  last_login_at DateTime?
+  created_at    DateTime   @default(now())
+  updated_at    DateTime   @updatedAt
+  deleted_at    DateTime?
+
+  outlet   Outlet        @relation(fields: [outletId], references: [id])
+  userRoles UserRole[]
+  transactions Transaction[]
+  shifts     Shift[]
+  stockMutations StockMutation[]
+  auditLogs AuditLog[]
+
+  @@index([outletId])
+}
+
+// ============================================
+// 4. CATEGORY — Kategori Produk
+// ============================================
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  outletId    String   @db.Uuid
+  name        String   @db.VarChar(100)
+  slug        String   @db.VarChar(100)
+  description String?
+  color       String?  @db.VarChar(20)
+  sort_order  Int      @default(0)
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  deleted_at  DateTime?
+
+  outlet   Outlet   @relation(fields: [outletId], references: [id])
+  products Product[]
+
+  @@index([outletId])
+  @@index([slug])
+}
+
+// ============================================
+// 5. PRODUCT — Master Produk / Jasa
+// ============================================
+model Product {
+  id                String   @id @default(uuid()) @db.Uuid
+  outletId          String   @db.Uuid
+  categoryId        String?  @db.Uuid
+  sku               String   @unique @db.VarChar(50)
+  barcode           String?  @unique @db.VarChar(100)
+  name              String   @db.VarChar(200)
+  description       String?  @db.Text
+  short_description String?  @db.VarChar(255)
+  type              String   @default("goods")
+  price_sell        Decimal  @db.Decimal(15, 2)
+  price_cost        Decimal? @db.Decimal(15, 2)
+  stock             Int      @default(0)
+  stock_minimum   Int      @default(5)
+  tax_percent       Decimal  @default(0) @db.Decimal(5, 2)
+  is_taxable        Boolean  @default(true)
+  is_active         Boolean  @default(true)
+  is_featured       Boolean  @default(false)
+  sort_order        Int      @default(0)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+  deleted_at        DateTime?
+
+  outlet       Outlet          @relation(fields: [outletId], references: [id])
+  category     Category?       @relation(fields: [categoryId], references: [id])
+  variants     ProductVariant[]
+  images       ProductImage[]
+  transactionItems TransactionItem[]
+  stockMutations StockMutation[]
+  promotionProducts PromotionProduct[]
+
+  @@index([outletId])
+  @@index([categoryId])
+  @@index([sku])
+  @@index([barcode])
+  @@index([is_active])
+}
+
+// ============================================
+// 6. PRODUCT_VARIANT — Varian (size, warna, rasa)
+// ============================================
+model ProductVariant {
+  id           String   @id @default(uuid()) @db.Uuid
+  productId    String   @db.Uuid
+  name         String   @db.VarChar(100)
+  sku          String   @unique @db.VarChar(50)
+  barcode      String?  @unique @db.VarChar(100)
+  price_sell   Decimal  @db.Decimal(15, 2)
+  price_cost   Decimal? @db.Decimal(15, 2)
+  stock        Int      @default(0)
+  stock_minimum Int     @default(5)
+  weight_gram  Int?     @db.Integer
+  is_active    Boolean  @default(true)
+  sort_order   Int      @default(0)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  deleted_at   DateTime?
+
+  product      Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  transactionItems TransactionItem[]
+
+  @@index([productId])
+  @@index([sku])
+}
+
+// ============================================
+// 7. PRODUCT_IMAGE — Gambar Produk
+// ============================================
+model ProductImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @db.Uuid
+  url       String   @db.Text
+  alt_text  String?  @db.VarChar(200)
+  is_primary Boolean  @default(false)
+  sort_order Int     @default(0)
+  created_at DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+// ============================================
+// 8. CUSTOMER — Pelanggan / Member
+// ============================================
+model Customer {
+  id             String   @id @default(uuid()) @db.Uuid
+  outletId       String   @db.Uuid
+  customer_code  String   @unique @db.VarChar(50)
+  full_name      String   @db.VarChar(100)
+  email          String?  @db.VarChar(255)
+  phone          String?  @db.VarChar(20)
+  birth_date     DateTime?
+  gender         String?  @db.VarChar(20)
+  address        String?  @db.Text
+  member_tier    String   @default("bronze")
+  loyalty_points Int      @default(0)
+  total_spent    Decimal  @default(0) @db.Decimal(15, 2)
+  total_transactions Int  @default(0)
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+  deleted_at     DateTime?
+
+  outlet   Outlet          @relation(fields: [outletId], references: [id])
+  loyalty  CustomerLoyalty?
+  transactions Transaction[]
+
+  @@index([outletId])
+  @@index([phone])
+  @@index([customer_code])
+}
+
+// ============================================
+// 9. CUSTOMER_LOYALTY — Riwayat Poin
+// ============================================
+model CustomerLoyalty {
+  id             String   @id @default(uuid()) @db.Uuid
+  customerId     String   @db.Uuid
+  points_earned  Int      @default(0)
+  points_redeemed Int     @default(0)
+  points_balance Int      @default(0)
+  last_earned_at DateTime?
+  updated_at     DateTime @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId])
+}
+
+// ============================================
+// 10. SHIFT — Shift Kerja Kasir
+// ============================================
+model Shift {
+  id                String   @id @default(uuid()) @db.Uuid
+  outletId          String   @db.Uuid
+  userId            String   @db.Uuid
+  shift_date        DateTime @default(now())
+  shift_name        String   @db.VarChar(50)
+  opened_at         DateTime @default(now())
+  closed_at         DateTime?
+  opening_cash      Decimal  @default(0) @db.Decimal(15, 2)
+  closing_cash      Decimal? @db.Decimal(15, 2)
+  system_cash       Decimal? @db.Decimal(15, 2)
+  cash_difference   Decimal? @db.Decimal(15, 2)
+  status            String   @default("open")
+  notes             String?  @db.Text
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  outlet     Outlet   @relation(fields: [outletId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+  transactions Transaction[]
+  cashDrawer CashDrawer?
+
+  @@index([outletId])
+  @@index([userId])
+  @@index([status])
+}
+
+// ============================================
+// 11. CASH_DRAWER — Dompet Kasir
+// ============================================
+model CashDrawer {
+  id              String   @id @default(uuid()) @db.Uuid
+  shiftId         String   @db.Uuid
+  cash_count      Decimal  @default(0) @db.Decimal(15, 2)
+  card_count      Decimal  @default(0) @db.Decimal(15, 2)
+  ew_count        Decimal  @default(0) @db.Decimal(15, 2)
+  transfer_count  Decimal  @default(0) @db.Decimal(15, 2)
+  qris_count      Decimal  @default(0) @db.Decimal(15, 2)
+  voucher_count   Decimal  @default(0) @db.Decimal(15, 2)
+  total_expected  Decimal  @default(0) @db.Decimal(15, 2)
+  total_actual    Decimal  @default(0) @db.Decimal(15, 2)
+  difference      Decimal  @default(0) @db.Decimal(15, 2)
+  closed_by       String   @db.Uuid
+  closed_at       DateTime @default(now())
+  notes           String?  @db.Text
+
+  shift Shift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+
+  @@unique([shiftId])
+}
+
+// ============================================
+// 12. TRANSACTION — Header Transaksi Penjualan
+// ============================================
+model Transaction {
+  id                String   @id @default(uuid()) @db.Uuid
+  outletId          String   @db.Uuid
+  userId            String   @db.Uuid
+  customerId        String?  @db.Uuid
+  shiftId           String   @db.Uuid
+  transaction_code  String   @unique @db.VarChar(50)
+  transaction_date  DateTime @default(now())
+  subtotal          Decimal  @default(0) @db.Decimal(15, 2)
+  discount_percent  Decimal  @default(0) @db.Decimal(5, 2)
+  discount_amount   Decimal  @default(0) @db.Decimal(15, 2)
+  tax_amount        Decimal  @default(0) @db.Decimal(15, 2)
+  service_charge    Decimal  @default(0) @db.Decimal(15, 2)
+  grand_total       Decimal  @default(0) @db.Decimal(15, 2)
+  amount_paid       Decimal  @default(0) @db.Decimal(15, 2)
+  change_amount     Decimal  @default(0) @db.Decimal(15, 2)
+  payment_status    String   @default("paid")
+  transaction_type  String   @default("sale")
+  reference_id      String?  @db.Uuid
+  notes             String?  @db.Text
+  customer_notes    String?  @db.Text
+  printed_count     Int      @default(0)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  outlet     Outlet          @relation(fields: [outletId], references: [id])
+  user       User            @relation(fields: [userId], references: [id])
+  customer   Customer?       @relation(fields: [customerId], references: [id])
+  shift      Shift           @relation(fields: [shiftId], references: [id])
+  items      TransactionItem[]
+  payments   Payment[]
+  voucherUsages VoucherUsage[]
+
+  @@index([outletId])
+  @@index([userId])
+  @@index([customerId])
+  @@index([shiftId])
+  @@index([transaction_code])
+  @@index([transaction_date])
+  @@index([payment_status])
+}
+
+// ============================================
+// 13. TRANSACTION_ITEM — Detail Item di Keranjang
+// ============================================
+model TransactionItem {
+  id               String   @id @default(uuid()) @db.Uuid
+  transactionId    String   @db.Uuid
+  productId        String   @db.Uuid
+  productVariantId String?  @db.Uuid
+  sku_snapshot     String   @db.VarChar(50)
+  name_snapshot    String   @db.VarChar(200)
+  barcode_snapshot String?  @db.VarChar(100)
+  qty              Decimal  @default(1) @db.Decimal(10, 3)
+  unit             String   @db.VarChar(20)
+  price_sell       Decimal  @db.Decimal(15, 2)
+  price_cost       Decimal? @db.Decimal(15, 2)
+  discount_percent Decimal  @default(0) @db.Decimal(5, 2)
+  discount_amount  Decimal  @default(0) @db.Decimal(15, 2)
+  tax_percent      Decimal  @default(0) @db.Decimal(5, 2)
+  tax_amount       Decimal  @default(0) @db.Decimal(15, 2)
+  subtotal         Decimal  @db.Decimal(15, 2)
+  total            Decimal  @db.Decimal(15, 2)
+  notes            String?  @db.Text
+  modifiers        Json?
+  created_at       DateTime @default(now())
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  product     Product   @relation(fields: [productId], references: [id])
+  variant     ProductVariant? @relation(fields: [productVariantId], references: [id])
+
+  @@index([transactionId])
+  @@index([productId])
+}
+
+// ============================================
+// 14. PAYMENT — Pembayaran (Support Split Payment)
+// ============================================
+model Payment {
+  id               String   @id @default(uuid()) @db.Uuid
+  transactionId    String   @db.Uuid
+  method           String   @db.VarChar(50)
+  method_detail    String?  @db.VarChar(100)
+  amount           Decimal  @db.Decimal(15, 2)
+  reference_no     String?  @db.VarChar(100)
+  gateway_response Json?
+  status           String   @default("success")
+  paid_at          DateTime @default(now())
+  created_at       DateTime @default(now())
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@index([transactionId])
+  @@index([method])
+  @@index([status])
+}
+
+// ============================================
+// 15. VOUCHER — Kupon / Promo Kode
+// ============================================
+model Voucher {
+  id             String   @id @default(uuid()) @db.Uuid
+  outletId       String   @db.Uuid
+  code           String   @unique @db.VarChar(50)
+  type           String   @db.VarChar(50)
+  value          Decimal  @db.Decimal(15, 2)
+  min_spend      Decimal  @default(0) @db.Decimal(15, 2)
+  max_discount   Decimal? @db.Decimal(15, 2)
+  usage_limit    Int?
+  usage_per_user Int?     @default(1)
+  used_count     Int      @default(0)
+  start_date     DateTime
+  end_date       DateTime?
+  is_active      Boolean  @default(true)
+  applies_to     String   @default("all")
+  created_by     String   @db.Uuid
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  outlet      Outlet         @relation(fields: [outletId], references: [id])
+  usages      VoucherUsage[]
+
+  @@index([outletId])
+  @@index([code])
+  @@index([is_active])
+}
+
+// ============================================
+// 16. VOUCHER_USAGE — Penggunaan Voucher
+// ============================================
+model VoucherUsage {
+  id             String   @id @default(uuid()) @db.Uuid
+  voucherId      String   @db.Uuid
+  transactionId  String   @db.Uuid
+  customerId     String?  @db.Uuid
+  discount_amount Decimal @db.Decimal(15, 2)
+  used_at        DateTime @default(now())
+
+  voucher      Voucher     @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  customer   Customer?   @relation(fields: [customerId], references: [id])
+
+  @@index([voucherId])
+  @@index([transactionId])
+}
+
+// ============================================
+// 17. PROMOTION & PROMOTION_PRODUCT — Promosi Produk
+// ============================================
+model Promotion {
+  id          String   @id @default(uuid()) @db.Uuid
+  outletId    String   @db.Uuid
+  name        String   @db.VarChar(200)
+  type        String   @db.VarChar(50)
+  value       Decimal? @db.Decimal(15, 2)
+  start_date  DateTime
+  end_date    DateTime?
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  outlet       Outlet             @relation(fields: [outletId], references: [id])
+  products     PromotionProduct[]
+
+  @@index([outletId])
+}
+
+model PromotionProduct {
+  id           String   @id @default(uuid()) @db.Uuid
+  promotionId  String   @db.Uuid
+  productId    String   @db.Uuid
+  discount_value Decimal? @db.Decimal(15, 2)
+  created_at   DateTime @default(now())
+
+  promotion Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([promotionId, productId])
+}
+
+// ============================================
+// 18. STOCK_MUTATION — Mutasi Stok
+// ============================================
+model StockMutation {
+  id              String   @id @default(uuid()) @db.Uuid
+  outletId        String   @db.Uuid
+  productId       String   @db.Uuid
+  productVariantId String? @db.Uuid
+  userId          String   @db.Uuid
+  type            String   @db.VarChar(30)
+  reference_type  String?  @db.VarChar(50)
+  reference_id    String?  @db.Uuid
+  qty_before      Int      @default(0)
+  qty_change      Int
+  qty_after       Int      @default(0)
+  notes           String?  @db.Text
+  created_at      DateTime @default(now())
+
+  outlet   Outlet          @relation(fields: [outletId], references: [id])
+  product  Product         @relation(fields: [productId], references: [id])
+  variant  ProductVariant? @relation(fields: [productVariantId], references: [id])
+  user     User            @relation(fields: [userId], references: [id])
+
+  @@index([outletId])
+  @@index([productId])
+  @@index([type])
+  @@index([created_at])
+}
+
+// ============================================
+// 19. SETTING — Pengaturan Toko
+// ============================================
+model Setting {
+  id          String   @id @default(uuid()) @db.Uuid
+  outletId    String   @db.Uuid
+  key         String   @db.VarChar(100)
+  value       String   @db.Text
+  value_type  String   @default("string")
+  description String?
+  updated_by  String?  @db.Uuid
+  updated_at  DateTime @updatedAt
+  created_at  DateTime @default(now())
+
+  outlet Outlet @relation(fields: [outletId], references: [id], onDelete: Cascade)
+
+  @@unique([outletId, key])
+}
+
+// ============================================
+// 20. AUDIT_LOG — Log Aktivitas
+// ============================================
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  outletId  String?  @db.Uuid
+  userId    String?  @db.Uuid
+  action    String   @db.VarChar(100)
+  entity    String   @db.VarChar(100)
+  entityId  String?  @db.Uuid
+  old_values Json?
+  new_values Json?
+  ip_address String? @db.VarChar(45)
+  user_agent String? @db.Text
+  created_at DateTime @default(now())
+
+  user   User?   @relation(fields: [userId], references: [id])
+  outlet Outlet? @relation(fields: [outletId], references: [id])
+
+  @@index([outletId])
+  @@index([userId])
+  @@index([entity])
+  @@index([created_at])
+}
+
+// ============================================
+// 21. INTEGRATION_TOKEN — Token Integrasi Pihak Ketiga
+// ============================================
+model IntegrationToken {
+  id           String   @id @default(uuid()) @db.Uuid
+  outletId     String   @db.Uuid
+  provider     String   @db.VarChar(50)
+  token_type   String   @db.VarChar(50)
+  encrypted_value String @db.Text
+  expires_at   DateTime?
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  outlet Outlet @relation(fields: [outletId], references: [id], onDelete: Cascade)
+
+  @@index([outletId])
+  @@index([provider])
+}

@@ -1,0 +1,22 @@
+[build]
+builder = "docker"
+dockerfile = "Dockerfile"
+
+[deploy]
+startCommand = "npm start"
+healthcheckPath = "/api/health"
+healthcheckTimeout = 100
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 10
+
+[[services]]
+name = "kasir-web"
+source = "."
+
+[[services.postgres]]
+name = "kasir-db"
+plan = "developer-v2"
+
+[[services.redis]]
+name = "kasir-cache"
+plan = "developer-v2"
