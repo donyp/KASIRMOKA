@@ -60,6 +60,9 @@ export function useAuth() {
 
   const logout = useCallback(() => {
     storeClearAuth()
+    if (typeof window !== 'undefined') {
+      window.location.href = '/login'
+    }
   }, [storeClearAuth])
 
   // Tentukan halaman tujuan setelah login berdasarkan role tertinggi

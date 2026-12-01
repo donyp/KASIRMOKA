@@ -114,7 +114,7 @@ export default function PosPage() {
     loadProducts()
   }, [outlet?.id, addToast])
 
-  // Load active shift for this user/outlet
+  // Load active shift for this user/outlet, auto-open if none exists
   useEffect(() => {
     const loadActiveShift = async () => {
       if (!outlet?.id || !user?.id) return
@@ -126,11 +126,27 @@ export default function PosPage() {
         if (shifts.length > 0) {
           setActiveShift(shifts[0].id)
         } else {
-          addToast({
-            title: 'Shift Belum Dibuka',
-            description: 'Silakan buka shift terlebih dahulu sebelum transaksi',
-            variant: 'warning',
-          })
+          // Auto-open shift for kasir
+          try {
+            const openResponse = await api.post('/api/shifts', {
+              outlet_id: outlet.id,
+              user_id: user.id,
+              shift_name: 'Pagi',
+              opening_cash: 0,
+            })
+            setActiveShift(openResponse.data.data.id)
+            addToast({
+              title: 'Shift Dibuka Otomatis',
+              description: 'Shift pagi telah dibuka otomatis',
+              variant: 'success',
+            })
+          } catch (openError: any) {
+            addToast({
+              title: 'Shift Belum Dibuka',
+              description: 'Silakan buka shift di menu Shift sebelum transaksi',
+              variant: 'warning',
+            })
+          }
         }
       } catch (error) {
         console.error('Failed to load shift', error)
@@ -219,9 +235,9 @@ export default function PosPage() {
     }
     if (!activeShift) {
       addToast({
-        title: 'Shift Tidak Aktif',
-        description: 'Silakan buka shift terlebih dahulu',
-        variant: 'error',
+        title: 'Shift Belum Dibuka',
+        description: 'Silakan buka shift di menu Shift terlebih dahulu',
+        variant: 'warning',
       })
       return
     }
@@ -357,9 +373,9 @@ export default function PosPage() {
             className={cn(
               'bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg shadow-blue-500/30 transition-all',
               isCompact ? 'w-full lg:w-auto py-4 text-xl rounded-xl' : 'w-full lg:w-auto py-3 text-lg rounded-md',
-              !activeShift || items.length === 0 || processing ? 'opacity-50 cursor-not-allowed' : 'disabled:opacity-70'
+              items.length === 0 || processing ? 'opacity-50 cursor-not-allowed' : 'disabled:opacity-70'
             )}
-            disabled={!activeShift || items.length === 0 || processing}
+            disabled={items.length === 0 || processing}
           >
             {processing ? (
               <>
